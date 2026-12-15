@@ -2,7 +2,7 @@ import { Box } from "@mui/material";
 import React from "react";
 import { useComponentsContext } from "../ComponentsAccess";
 import { useDrawing } from "./useDrawing";
-import { useHistoryOperations } from "./HistoryOperations";
+import { createHistoryOperations } from "./HistoryOperations";
 import DrawingCanvas from "./DrawingCanvas";
 import ControlPanel from "./ControlPanel";
 import PageNavigation from "./PageNavigation";
@@ -39,8 +39,8 @@ export default function Home() {
     setRedo
   );
 
-  // Use the history operations hook
-  const { addNewPage, handleUndo, handleRedo } = useHistoryOperations(
+  // History operations (undo/redo only apply to the current page)
+  const { addNewPage, handleUndo, handleRedo } = createHistoryOperations(
     currentPage,
     setCurrentPage,
     pages,
@@ -50,6 +50,9 @@ export default function Home() {
     redo,
     setRedo
   );
+
+  const canUndo = undo.some((action) => action.page === currentPage);
+  const canRedo = redo.some((action) => action.page === currentPage);
 
   return (
     <Box 
@@ -77,6 +80,8 @@ export default function Home() {
         handleUndo={handleUndo}
         handleRedo={handleRedo}
         addNewPage={addNewPage}
+        canUndo={canUndo}
+        canRedo={canRedo}
       />
     </Box>
   );

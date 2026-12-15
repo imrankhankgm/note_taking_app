@@ -1,6 +1,19 @@
 import { useCallback, useRef, useEffect, useState } from "react";
 import { computeBoundingBox, boxesIntersect } from "./DrawingUtils";
 
+// Convert a pointer event to the fixed logical A4 coordinate space
+// (827×1169). getPointerPosition() returns display pixels, so divide
+// by the Stage scale used to shrink the canvas on smaller windows.
+// This keeps saved stroke points identical at any window size.
+const getLogicalPointerPosition = (e) => {
+  const stage = e.target.getStage();
+  const pos = stage.getPointerPosition();
+  if (!pos) return null;
+  const scaleX = stage.scaleX() || 1;
+  const scaleY = stage.scaleY() || 1;
+  return { x: pos.x / scaleX, y: pos.y / scaleY };
+};
+
 export const useDrawing = (Tool, BrushColor, BrushSize, setBrushSize, pages, setPages, setUndo, setRedo) => {
   // Local states to remember the last BrushSize for each tool
   const [penBrushSize, setPenBrushSize] = useState(BrushSize);
@@ -42,8 +55,9 @@ export const useDrawing = (Tool, BrushColor, BrushSize, setBrushSize, pages, set
   const handleMouseDown = useCallback(
     (e) => {
       e.evt.preventDefault();
+      const pos = getLogicalPointerPosition(e);
+      if (!pos) return;
       isDrawing.current = true;
-      const pos = e.target.getStage().getPointerPosition();
       // Clear redo stack on new action
       setRedo([]);
 
@@ -75,8 +89,8 @@ export const useDrawing = (Tool, BrushColor, BrushSize, setBrushSize, pages, set
     (e) => {
       e.evt.preventDefault();
       if (!isDrawing.current) return;
-      const stage = e.target.getStage();
-      const point = stage.getPointerPosition();
+      const point = getLogicalPointerPosition(e);
+      if (!point) return;
 
       if (Tool === "pen") {
         // Append points to the current pen stroke with more frequent sampling

@@ -1,6 +1,7 @@
 // Functions for handling undo/redo operations
+// Plain factory (uses no React hooks), so it is not named as a hook.
 
-export const useHistoryOperations = (currentPage, setCurrentPage, pages, setPages, undo, setUndo, redo, setRedo) => {
+export const createHistoryOperations = (currentPage, setCurrentPage, pages, setPages, undo, setUndo, redo, setRedo) => {
   // Add new page handler
   const addNewPage = () => {
     setPages([...pages, []]);

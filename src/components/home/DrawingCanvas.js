@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Stage, Layer, Line } from "react-konva";
 import { Box, Paper } from "@mui/material";
 
@@ -10,13 +10,23 @@ const DrawingCanvas = ({
   handleMouseUp
 }) => {
   // A4 paper is 210mm × 297mm (8.27 × 11.69 inches)
-  // At 100 DPI, that's 827 × 1169 pixels
+  // At 100 DPI, that's 827 × 1169 pixels. This is the fixed logical
+  // coordinate space strokes are saved in, regardless of window size.
   const a4Width = 827; // A4 width at 100 DPI
   const a4Height = 1169; // A4 height at 100 DPI
 
-  // Limit canvas width based on window size while maintaining A4 proportions
-  const canvasWidth = Math.min(window.innerWidth * 0.8, a4Width);
-  // Scale height proportionally if width is constrained by window size
+  // Recompute the display size when the window is resized.
+  const [windowWidth, setWindowWidth] = useState(() => window.innerWidth);
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
+
+  // Limit canvas width based on window size while maintaining A4 proportions.
+  // The Stage is scaled (see below), so saved points stay in the fixed
+  // 827×1169 space and files load identically at any window size.
+  const canvasWidth = Math.min(windowWidth * 0.8, a4Width);
   const scale = canvasWidth / a4Width;
   const canvasHeight = a4Height * scale;
 
@@ -44,9 +54,11 @@ const DrawingCanvas = ({
         <Stage
           width={canvasWidth}
           height={canvasHeight}
+          scaleX={scale}
+          scaleY={scale}
           onMouseDown={handleMouseDown}
-          onMousemove={handleMouseMove}
-          onMouseup={handleMouseUp}
+          onMouseMove={handleMouseMove}
+          onMouseUp={handleMouseUp}
           onTouchStart={handleMouseDown}
           onTouchMove={handleMouseMove}
           onTouchEnd={handleMouseUp}

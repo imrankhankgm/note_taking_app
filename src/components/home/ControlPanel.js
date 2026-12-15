@@ -4,7 +4,7 @@ import AddCircleIcon from "@mui/icons-material/AddCircle";
 import UndoIcon from "@mui/icons-material/Undo";
 import RedoIcon from "@mui/icons-material/Redo";
 
-const ControlPanel = ({ handleUndo, handleRedo, addNewPage }) => {
+const ControlPanel = ({ handleUndo, handleRedo, addNewPage, canUndo, canRedo }) => {
   return (
     <Box
       sx={{
@@ -27,14 +27,18 @@ const ControlPanel = ({ handleUndo, handleRedo, addNewPage }) => {
       >
         <Box sx={{ display: "flex", gap: 1 }}>
           <Tooltip title="Undo">
-            <IconButton onClick={handleUndo}>
-              <UndoIcon />
-            </IconButton>
+            <span>
+              <IconButton onClick={handleUndo} disabled={!canUndo}>
+                <UndoIcon />
+              </IconButton>
+            </span>
           </Tooltip>
           <Tooltip title="Redo">
-            <IconButton onClick={handleRedo}>
-              <RedoIcon />
-            </IconButton>
+            <span>
+              <IconButton onClick={handleRedo} disabled={!canRedo}>
+                <RedoIcon />
+              </IconButton>
+            </span>
           </Tooltip>
           <Tooltip title="Add New Page">
             <IconButton onClick={addNewPage} color="primary">

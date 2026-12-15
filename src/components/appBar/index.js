@@ -29,7 +29,6 @@ function CustomAppBar() {
   // Define breakpoints
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("sm")); // Below 600px
-  const isTablet = useMediaQuery(theme.breakpoints.between("sm", "md")); // Between 600px and 960px
   const isDesktop = useMediaQuery(theme.breakpoints.up("md")); // Above 960px
 
   return (
@@ -78,7 +77,7 @@ function CustomAppBar() {
             <BrushSizeControls BrushSize={BrushSize} setBrushSize={setBrushSize} />
           </Box>
 
-          <FileOperations pages={pages} setPages={setPages} />
+          <FileOperations pages={pages} setPages={setPages} isMobile={isMobile} />
         </Toolbar>
       </Container>
     </AppBar>

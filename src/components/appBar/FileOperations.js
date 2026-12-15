@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import IconButton from "@mui/material/IconButton";
 import Tooltip from "@mui/material/Tooltip";
 import SaveIcon from "@mui/icons-material/Save";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 
-const FileOperations = ({ pages, setPages }) => {
+const FileOperations = ({ pages, setPages, isMobile }) => {
   const [fileName, setFileName] = useState("");
 
   const handleSave = async () => {
@@ -92,6 +93,24 @@ const FileOperations = ({ pages, setPages }) => {
       alert("Failed to load file.");
     }
   };
+
+  // On small screens show icon-only buttons so the fixed AppBar does not overflow.
+  if (isMobile) {
+    return (
+      <Box>
+        <Tooltip title="Save">
+          <IconButton color="inherit" onClick={handleSave}>
+            <SaveIcon />
+          </IconButton>
+        </Tooltip>
+        <Tooltip title="Load">
+          <IconButton color="inherit" onClick={handleLoad}>
+            <UploadFileIcon />
+          </IconButton>
+        </Tooltip>
+      </Box>
+    );
+  }
 
   return (
     <Box>
